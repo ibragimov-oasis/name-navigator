@@ -175,10 +175,10 @@ export const TajikFioChecker = ({ names, onOpenName }: Props) => {
             <AiDecisionPanel
               title="Агент законности РТ"
               buttonLabel="Решение ИИ"
-              run={() => evaluateLegalityDecision(result.input, legality ? `${legality.status}` : "нет данных")}
+              run={() => evaluateLegalityDecision(result.input, nameCheck ? `${nameCheck.status}` : "нет данных")}
               note="Точное совпадение с реестром всегда важнее ответа ИИ."
               render={(r) => {
-                const m = mergeLegality(legality?.status ?? "not_found", r);
+                const m = mergeLegality(nameCheck?.status ?? "not_found", r);
                 return (
                   <>
                     {m && <p className="font-bold text-foreground">{m.label} <span className="font-normal text-muted-foreground">({Math.round(m.confidence * 100)}%{m.source === "registry" ? ", по реестру" : ""})</span></p>}

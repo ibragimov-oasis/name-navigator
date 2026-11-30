@@ -34,3 +34,13 @@
 - Cron `enrich-names-every-15min` уже указывает на функцию (~80 имён/час при наличии кредитов ИИ).
 - `src/lib/namesStore.ts`: `loadEnrichedNames()` подтягивает опубликованные имена из БД, кэш в localStorage применяется синхронно при старте, событие `names-updated`. Проверено Playwright: 1403 имени в кэше, ошибок нет.
 - Next: страницы, держащие список в useMemo([]), увидят новые имена только со следующего захода — можно подписать их на `names-updated`.
+
+## 2026-11-28 — ИИ-агенты решений (Gemini Decision 1 / Flash Lite)
+Done (verified: typecheck 0 errors, vitest src/test/geminiDecisions.test.ts 3/3, Playwright /tajik-names?tab=fio — panel renders, graceful fallback):
+- supabase/functions/gemini-decisions — yes_no/choice/rubric, Zod, chain gemini-decision-1 -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> Lovable gateway. Deployed.
+- src/lib/ai/geminiDecisions.ts — decide(), evaluateLegalityDecision/AdabScore/HarmonyScore, mergeLegality (registry exact match wins), 7-day cache, 20 req/min.
+- src/components/ai/AiDecisionPanel.tsx, AdabBadge.tsx; wired in TajikFioChecker, WizardNameDetailDialog (harmony + adab, uses mother/siblings), TajikNameDetailDialog (adab).
+- enrich-names: Flash Lite 3.5/3.1 first. Deployed.
+NOT verified: real model answers. BLOCKER: Supabase project restricted (402 exceed_db_size_quota) — all edge functions refuse until DB is cleaned / plan upgraded. Also GEMINI_API_KEY previously 403; model IDs gemini-decision-1 etc. unconfirmed.
+Skipped: NameCard adab button (dialogs only), Lyria lullaby (ElevenLabs music would need vendor enablement; not started).
+Next: free DB space (enrich_runs has ~10k rows — prime candidate), then curl gemini-decisions to confirm which model answers.
