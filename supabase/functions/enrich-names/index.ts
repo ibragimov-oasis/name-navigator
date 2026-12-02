@@ -72,6 +72,17 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const started = new Date().toISOString();
 
+  // Free-tier guard: pause when DB nears 500 MB quota or catalog is too large
+  const MAX_DB_BYTES = 400 * 1024 * 1024;
+  const MAX_NAMES = 20000;
+  const { data: dbSize } = await db.rpc("db_size_bytes");
+  const { count: nameCount } = await db.from("names_enriched").select("id", { count: "exact", head: true });
+  if (Number(dbSize ?? 0) > MAX_DB_BYTES || (nameCount ?? 0) > MAX_NAMES) {
+    return new Response(JSON.stringify({ paused: true, reason: "free_tier_guard", dbSize, nameCount }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   // Least-covered culture first
   const { data: rows } = await db.from("names_enriched").select("culture");
   const counts = new Map<string, number>(CULTURES.map((c) => [c, 0]));

@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS public.btc_candles, public.eth_candles, public.scanner_logs, public.trade_ml_memory, public.btc_indicators, public.indicator_stats, public.indicator_signals, public.price_snapshots, public.price_levels, public.scanner_metrics, public.ml_weight_history, public.ml_strategy_weights, public.ml_feature_store, public.ml_position_timeline, public.signal_history, public.committee_members, public.committee_votes, public.pump_alerts, public.pump_details, public.pump_events, public.pump_patterns, public.pump_predictions, public.pump_statistics, public.bot_configs, public.bot_trades, public.live_positions, public.trader_events, public.trading_signals, public.tradingview_signals, public.detected_patterns, public.pattern_fingerprints, public.pattern_matches, public.pattern_statistics, public.chart_formations, public.prediction_accuracy_stats, public.cron_job_logs, public.selenium_configs, public.backtests, public.optimizations, public.sr_events, public.strategy_stats, public.sync_tracker, public.data_sync_status, public.cache_metadata, public.watchlist, public.api_keys, public.user_api_keys CASCADE;
+
+CREATE OR REPLACE FUNCTION public.db_size_bytes()
+RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$ SELECT pg_database_size(current_database()) $$;
+REVOKE EXECUTE ON FUNCTION public.db_size_bytes() FROM public, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.db_size_bytes() TO service_role;
